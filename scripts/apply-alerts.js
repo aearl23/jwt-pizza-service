@@ -91,8 +91,16 @@ function writeArtifact() {
 
 async function findDatasources() {
   const { body } = await api('GET', '/api/datasources');
-  const prometheus = body.find((ds) => ds.type === 'prometheus' && /prom/i.test(ds.name));
-  const loki = body.find((ds) => ds.type === 'loki');
+
+  // Prefer the canonical Grafana Cloud data source uids. There are several
+  // loki-typed data sources (alert state history, usage insights) that are not
+  // the log store.
+  const prometheus =
+    body.find((ds) => ds.uid === 'grafanacloud-prom') ||
+    body.find((ds) => ds.type === 'prometheus' && /-prom$/.test(ds.name));
+  const loki =
+    body.find((ds) => ds.uid === 'grafanacloud-logs') ||
+    body.find((ds) => ds.type === 'loki' && /-logs$/.test(ds.name));
 
   if (!prometheus) {
     throw new Error('No Prometheus datasource found. Is the Grafana Cloud metrics stack connected?');

@@ -178,9 +178,15 @@ async function main() {
       : `mode: ${iterations} iteration(s), ${pauseMs}ms between iterations, ${pizzasPerOrder} pizza(s) per order`
   );
 
-  const health = await call('GET', '/');
+  let health = await call('GET', '/');
+  for (let attempt = 2; attempt > 0 && health.status !== 200; attempt--) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    health = await call('GET', '/');
+  }
   if (health.status !== 200) {
-    throw new Error(`service is not responding at ${baseUrl}`);
+    // Do not bail out: an unhealthy service is exactly when traffic (and the
+    // 5xx it produces) is most useful.
+    log(`warning: health check returned ${health.status}; continuing anyway`);
   }
 
   const email = await ensureTrafficUser();

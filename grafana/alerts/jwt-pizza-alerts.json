@@ -37,6 +37,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -58,7 +80,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -72,7 +94,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -117,6 +139,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -138,7 +182,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -152,7 +196,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -197,6 +241,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -218,7 +284,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -232,7 +298,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -277,6 +343,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -298,7 +386,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -312,7 +400,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -357,6 +445,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -378,7 +488,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -392,7 +502,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -437,6 +547,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -458,7 +590,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -472,7 +604,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -517,6 +649,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -538,7 +692,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -552,7 +706,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -597,6 +751,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -618,7 +794,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -632,7 +808,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -680,6 +856,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -701,7 +899,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -715,7 +913,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -763,6 +961,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -784,7 +1004,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -798,7 +1018,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -846,6 +1066,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -867,7 +1109,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -881,7 +1123,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }
@@ -929,6 +1171,28 @@
         }
       },
       {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "type": "reduce",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          }
+        }
+      },
+      {
         "refId": "C",
         "queryType": "",
         "relativeTimeRange": {
@@ -950,7 +1214,7 @@
               },
               "query": {
                 "params": [
-                  "A"
+                  "B"
                 ]
               },
               "reducer": {
@@ -964,7 +1228,7 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "B",
           "refId": "C",
           "type": "threshold"
         }

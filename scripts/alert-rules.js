@@ -48,6 +48,24 @@ function lokiQuery(refId, expr, lookbackSeconds) {
   };
 }
 
+/** Reduce a time series to a single value so the threshold can evaluate it. */
+function reduce(refId, expression) {
+  return {
+    refId,
+    queryType: '',
+    relativeTimeRange: { from: 0, to: 0 },
+    datasourceUid: '__expr__',
+    model: {
+      datasource: { type: '__expr__', uid: '__expr__' },
+      expression,
+      refId,
+      type: 'reduce',
+      reducer: 'last',
+      settings: { mode: 'dropNN' },
+    },
+  };
+}
+
 /** Threshold reducer node shared by every rule. */
 function threshold(refId, expression, evaluator) {
   return {
@@ -267,7 +285,10 @@ function buildRules() {
       def.kind === 'prom'
         ? promQuery('A', def.expr, def.lookback)
         : lokiQuery('A', def.expr, def.lookback),
-      threshold('C', 'A', def.evaluator),
+      // A range query returns a time series; the reduce node turns it into the
+      // single value that the threshold can compare against.
+      reduce('B', 'A'),
+      threshold('C', 'B', def.evaluator),
     ],
   }));
 }
