@@ -41,7 +41,11 @@ class Metrics {
 
     res.on('finish', () => {
       const method = (req.method || 'UNKNOWN').toUpperCase();
-      this.requestCounts[method] = (this.requestCounts[method] || 0) + 1;
+      // The status code is part of the series so alerts can distinguish a
+      // healthy 200 from a failing 5xx. `method` is kept for the existing
+      // dashboard panels, which aggregate with `sum by (method)`.
+      const key = `${method}|${res.statusCode || 0}`;
+      this.requestCounts[key] = (this.requestCounts[key] || 0) + 1;
       this.requestLatencySumMs += Number(process.hrtime.bigint() - start) / 1e6;
       this.requestLatencyCount += 1;
 
@@ -93,13 +97,19 @@ class Metrics {
     const time = nowNanos();
     const metrics = [];
 
-    const methodPoints = [...new Set(['GET', 'POST', 'PUT', 'DELETE', ...Object.keys(this.requestCounts)])].map(
-      (method) => ({
-        attributes: [attribute('method', method)],
-        asInt: String(this.requestCounts[method] || 0),
+    // Seed a small set of series at zero so the dashboards render a line before
+    // the first request arrives. Status is part of the key, so 5xx responses
+    // create their own series and can be alerted on with `status=~"5.."`.
+    const seededKeys = ['GET|200', 'POST|200', 'PUT|200', 'DELETE|200'];
+    const requestKeys = [...new Set([...seededKeys, ...Object.keys(this.requestCounts)])];
+    const methodPoints = requestKeys.map((key) => {
+      const [method, status] = key.split('|');
+      return {
+        attributes: [attribute('method', method), attribute('status', status)],
+        asInt: String(this.requestCounts[key] || 0),
         timeUnixNano: time,
-      })
-    );
+      };
+    });
     metrics.push(sum('http_requests_total', '', methodPoints));
 
     const authPoints = ['success', 'failure'].map((result) => ({

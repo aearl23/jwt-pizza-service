@@ -7,12 +7,16 @@ const version = require('./version.json');
 const config = require('./config.js');
 const metrics = require('./metrics.js');
 const logger = require('./logger.js');
+const { chaosRouter, chaosMiddleware } = require('./chaos.js');
 
 const app = express();
 app.use(express.json());
 app.use(logger.httpLogger);
 app.use(setAuthUser);
 app.use(metrics.requestTracker);
+// Injected failures are recorded by the middleware above, so a chaos test looks
+// like a real incident in both the metrics and the logs.
+app.use(chaosMiddleware);
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
@@ -27,11 +31,18 @@ apiRouter.use('/auth', authRouter);
 apiRouter.use('/user', userRouter);
 apiRouter.use('/order', orderRouter);
 apiRouter.use('/franchise', franchiseRouter);
+apiRouter.use('/chaos', chaosRouter);
 
 apiRouter.use('/docs', (req, res) => {
   res.json({
     version: version.version,
-    endpoints: [...authRouter.docs, ...userRouter.docs, ...orderRouter.docs, ...franchiseRouter.docs],
+    endpoints: [
+      ...authRouter.docs,
+      ...userRouter.docs,
+      ...orderRouter.docs,
+      ...franchiseRouter.docs,
+      ...chaosRouter.docs,
+    ],
     config: { factory: config.factory.url, db: config.db.connection.host },
   });
 });

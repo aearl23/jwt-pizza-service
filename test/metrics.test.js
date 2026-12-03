@@ -1,9 +1,10 @@
 const { EventEmitter } = require('events');
 const { Metrics } = require('../src/metrics');
 
-function makeRequest({ method = 'GET', user } = {}) {
+function makeRequest({ method = 'GET', user, statusCode = 200 } = {}) {
   const req = { method, user };
   const res = new EventEmitter();
+  res.statusCode = statusCode;
   const next = jest.fn();
   return { req, res, next };
 }
@@ -35,9 +36,32 @@ describe('Metrics', () => {
       res.emit('finish');
     }
 
-    expect(metrics.requestCounts).toEqual({ GET: 2, POST: 1, PUT: 1, DELETE: 1 });
+    expect(metrics.requestCounts).toEqual({
+      'GET|200': 2,
+      'POST|200': 1,
+      'PUT|200': 1,
+      'DELETE|200': 1,
+    });
     expect(metrics.requestLatencyCount).toBe(5);
     expect(metrics.requestLatencySumMs).toBeGreaterThanOrEqual(0);
+  });
+
+  test('requestTracker keeps failing responses in their own series', () => {
+    for (const statusCode of [200, 503, 503]) {
+      const { req, res, next } = makeRequest({ method: 'POST', statusCode });
+      metrics.requestTracker(req, res, next);
+      res.emit('finish');
+    }
+
+    expect(metrics.requestCounts).toEqual({ 'POST|200': 1, 'POST|503': 2 });
+
+    const scope = metrics.toOtlpPayload().resourceMetrics[0].scopeMetrics[0];
+    const requests = scope.metrics.find((m) => m.name === 'http_requests_total');
+    const failing = requests.sum.dataPoints.find(
+      (point) => point.attributes.some((a) => a.key === 'status' && a.value.stringValue === '503')
+    );
+
+    expect(failing.asInt).toBe('2');
   });
 
   test('requestTracker records authenticated users as active', () => {
@@ -132,6 +156,7 @@ describe('Metrics', () => {
     const requests = scope.metrics.find((m) => m.name === 'http_requests_total');
     expect(requests.sum.dataPoints[0].attributes).toEqual([
       { key: 'method', value: { stringValue: 'GET' } },
+      { key: 'status', value: { stringValue: '200' } },
     ]);
     expect(requests.sum.aggregationTemporality).toBe(2);
   });

@@ -6,7 +6,10 @@
   "scripts": {
     "start": "cd src && node index.js",
     "test": "jest --coverage --runInBand --forceExit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "traffic": "node scripts/simulate-traffic.js",
+    "alerts:write": "node scripts/apply-alerts.js --write",
+    "alerts:apply": "node scripts/apply-alerts.js"
   },
   "license": "MIT",
   "dependencies": {
