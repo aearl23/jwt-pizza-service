@@ -70,6 +70,63 @@ To generate log traffic against a running service:
 node scripts/simulate-traffic.js https://pizza-service.pizzeriaaaronearl.click 10
 ```
 
+## Alerting and on-call
+
+Twelve alert rules are defined in `scripts/alert-rules.js` and applied with the
+Grafana provisioning API:
+
+```sh
+GRAFANA_URL=https://aaron2f75.grafana.net GRAFANA_TOKEN=glsa_... npm run alerts:apply
+```
+
+They land in the `JWT Pizza` folder, carry `team=jwt-pizza`, and are routed to
+the **JWT Pizza OnCall** contact point through a dedicated notification policy.
+
+| Rule | Signal | Threshold |
+| --- | --- | --- |
+| HTTP 5xx responses | `http_requests_total{status=~"5.."}` | > 3 per 10m |
+| Pizza creation failures | `pizza_creation_failures_total` | > 2 per 10m |
+| Slow pizza creation | `pizza_creation_duration_ms` | > 2000ms for 5m |
+| Slow HTTP responses | `http_request_duration_ms` | > 1000ms for 5m |
+| CPU / memory saturation | `system_*_usage_percent` | > 80% / 85% for 10m |
+| Service stopped reporting | `http_requests_total` | no traffic for 15m (NoData = Alerting) |
+| Login failures | `auth_attempts_total{result="failure"}` | > 20 per 10m |
+| Unhandled exceptions | Loki `type=unhandledError` | any in 5m |
+| Factory returned 5xx | Loki `type=factory`, `status >= 500` | any in 5m |
+| Database errors | Loki `type=db`, `level=error` | any in 5m |
+| Server errors in logs | Loki `type=http`, `level=error` | > 5 per 5m |
+
+Rules use a reduce → threshold chain, so the range query is collapsed to a
+single value before it is compared.
+
+The runbook for responding to these alerts is in
+[`docs/chaos-runbook.md`](docs/chaos-runbook.md).
+
+### Validating alerts without a real incident
+
+`/api/chaos` injects latency and/or failures for a bounded window (maximum 30
+minutes, admin only). Injected responses are logged and counted exactly like
+real failures, so they exercise the full alert path:
+
+```sh
+TOKEN=$(curl -s -X PUT localhost:3000/api/auth -H 'Content-Type: application/json' \
+  -d '{"email":"a@jwt.com","password":"admin"}' | jq -r .token)
+
+curl -X POST localhost:3000/api/chaos -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"failRate":0.5,"durationMinutes":5}'
+
+curl -X DELETE localhost:3000/api/chaos -H "Authorization: Bearer $TOKEN"
+```
+
+### Traffic during the on-call window
+
+```sh
+node scripts/simulate-traffic.js --duration 420 --interval 30
+```
+
+`--pizzas 20` creates a large order that deliberately stresses the factory.
+
 ## Endpoints
 
 You can get the documentation for all endpoints by making the following request.
