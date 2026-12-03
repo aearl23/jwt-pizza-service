@@ -8,6 +8,7 @@
     "test": "jest --coverage --runInBand --forceExit",
     "lint": "eslint .",
     "traffic": "node scripts/simulate-traffic.js",
+    "diagnose": "node scripts/diagnose-order.js",
     "alerts:write": "node scripts/apply-alerts.js --write",
     "alerts:apply": "node scripts/apply-alerts.js"
   },
