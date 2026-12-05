@@ -83,20 +83,22 @@ class DB {
   async updateUser(userId, name, email, password) {
     const connection = await this.getConnection();
     try {
-      const params = [];
+      const sets = [];
+      const values = [];
       if (password) {
-        const hashedPassword = await bcrypt.hash(password, 10);
-        params.push(`password='${hashedPassword}'`);
+        sets.push('password=?');
+        values.push(await bcrypt.hash(password, 10));
       }
       if (email) {
-        params.push(`email='${email}'`);
+        sets.push('email=?');
+        values.push(email);
       }
       if (name) {
-        params.push(`name='${name}'`);
+        sets.push('name=?');
+        values.push(name);
       }
-      if (params.length > 0) {
-        const query = `UPDATE user SET ${params.join(', ')} WHERE id=${userId}`;
-        await this.query(connection, query);
+      if (sets.length > 0) {
+        await this.query(connection, `UPDATE user SET ${sets.join(', ')} WHERE id=?`, [...values, userId]);
       }
       return this.getUser(email, password);
     } finally {
@@ -106,6 +108,7 @@ class DB {
 
   async getUsers(page = 0, limit = 10, nameFilter = '*') {
     const connection = await this.getConnection();
+    ({ page, limit } = normalizePage(page, limit));
     const offset = page * limit;
     nameFilter = nameFilter.replace(/\*/g, '%');
     try {
@@ -254,6 +257,7 @@ class DB {
   async getFranchises(authUser, page = 0, limit = 10, nameFilter = '*') {
     const connection = await this.getConnection();
 
+    ({ page, limit } = normalizePage(page, limit));
     const offset = page * limit;
     nameFilter = nameFilter.replace(/\*/g, '%');
 
@@ -441,6 +445,20 @@ class DB {
 
 function elapsedMs(start) {
   return Number(process.hrtime.bigint() - start) / 1e6;
+}
+
+/**
+ * Coerce pagination inputs so they can never be interpolated into SQL as text.
+ * Query parameters arrive as strings, and `${limit + 1}` on "abc" produces
+ * "abc1" — a SQL syntax error at best, an injection point at worst.
+ */
+function normalizePage(page, limit) {
+  const p = Number.parseInt(page, 10);
+  const l = Number.parseInt(limit, 10);
+  return {
+    page: Number.isFinite(p) && p >= 0 ? p : 0,
+    limit: Number.isFinite(l) && l >= 1 && l <= 100 ? l : 10,
+  };
 }
 
 const db = new DB();

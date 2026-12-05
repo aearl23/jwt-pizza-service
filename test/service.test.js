@@ -42,7 +42,8 @@ describe('JWT Pizza Service', () => {
     const res = await request(app).get('/api/docs');
     expect(res.status).toBe(200);
     expect(res.body.endpoints.length).toBeGreaterThan(0);
-    expect(res.body.config.factory).toBeDefined();
+    // The docs payload must not leak infrastructure details.
+    expect(res.body.config).toBeUndefined();
   });
 
   test('unknown route returns 404', async () => {
@@ -291,13 +292,20 @@ describe('JWT Pizza Service', () => {
     expect(orders.body.orders.length).toBeGreaterThan(0);
   });
 
+  test('unauthenticated franchise delete is rejected', async () => {
+    const res = await request(app).delete(`/api/franchise/${franchiseId}`);
+    expect(res.status).toBe(401);
+  });
+
   test('delete store and franchise', async () => {
     const delStore = await request(app)
       .delete(`/api/franchise/${franchiseId}/store/${storeId}`)
       .set('Authorization', `Bearer ${adminToken}`);
     expect(delStore.status).toBe(200);
 
-    const delFranchise = await request(app).delete(`/api/franchise/${franchiseId}`);
+    const delFranchise = await request(app)
+      .delete(`/api/franchise/${franchiseId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(delFranchise.status).toBe(200);
   });
 

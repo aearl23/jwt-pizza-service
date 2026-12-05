@@ -7,6 +7,42 @@ const metrics = require('../metrics.js');
 
 const authRouter = express.Router();
 
+// Process-local login throttle. The service runs as a single ECS task, so a
+// Map is enough to stop online password guessing without adding a dependency.
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 10;
+const loginFailures = new Map();
+
+function loginThrottle(req, res, next) {
+  const email = String((req.body && req.body.email) || '').toLowerCase();
+  const key = `${req.ip}|${email}`;
+  const now = Date.now();
+  const entry = loginFailures.get(key);
+
+  if (entry && now - entry.first < LOGIN_WINDOW_MS) {
+    if (entry.count >= LOGIN_MAX_FAILURES) {
+      return res.status(429).json({ message: 'too many login attempts, try again later' });
+    }
+  } else if (entry) {
+    loginFailures.delete(key);
+  }
+
+  if (loginFailures.size > 10000) loginFailures.clear();
+  req.loginKey = key;
+  next();
+}
+
+function recordLoginFailure(req) {
+  if (!req.loginKey) return;
+  const entry = loginFailures.get(req.loginKey);
+  if (entry) entry.count += 1;
+  else loginFailures.set(req.loginKey, { count: 1, first: Date.now() });
+}
+
+function clearLoginFailures(req) {
+  if (req.loginKey) loginFailures.delete(req.loginKey);
+}
+
 authRouter.docs = [
   {
     method: 'POST',
@@ -38,7 +74,7 @@ async function setAuthUser(req, res, next) {
     try {
       if (await DB.isLoggedIn(token)) {
         // Check the database to make sure the token is valid.
-        req.user = jwt.verify(token, config.jwtSecret);
+        req.user = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
         req.user.isRole = (role) => !!req.user.roles.find((r) => r.role === role);
       }
     } catch {
@@ -73,6 +109,7 @@ authRouter.post(
 // login
 authRouter.put(
   '/',
+  loginThrottle,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
     let user;
@@ -80,8 +117,10 @@ authRouter.put(
       user = await DB.getUser(email, password);
     } catch (err) {
       metrics.authAttempt(false);
+      recordLoginFailure(req);
       throw err;
     }
+    clearLoginFailures(req);
     const auth = await setAuth(user);
     metrics.authAttempt(true);
     res.json({ user: user, token: auth });
@@ -99,7 +138,7 @@ authRouter.delete(
 );
 
 async function setAuth(user) {
-  const token = jwt.sign(user, config.jwtSecret);
+  const token = jwt.sign(user, config.jwtSecret, { algorithm: 'HS256', expiresIn: '1h' });
   await DB.loginUser(user.id, token);
   return token;
 }

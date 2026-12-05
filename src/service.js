@@ -4,7 +4,6 @@ const orderRouter = require('./routes/orderRouter.js');
 const franchiseRouter = require('./routes/franchiseRouter.js');
 const userRouter = require('./routes/userRouter.js');
 const version = require('./version.json');
-const config = require('./config.js');
 const metrics = require('./metrics.js');
 const logger = require('./logger.js');
 const { chaosRouter, chaosMiddleware } = require('./chaos.js');
@@ -21,7 +20,11 @@ app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
 
@@ -43,7 +46,6 @@ apiRouter.use('/docs', (req, res) => {
       ...franchiseRouter.docs,
       ...chaosRouter.docs,
     ],
-    config: { factory: config.factory.url, db: config.db.connection.host },
   });
 });
 
@@ -66,7 +68,7 @@ app.use((err, req, res, next) => {
     method: req.method,
     path: req.originalUrl,
   });
-  res.status(err.statusCode ?? 500).json({ message: err.message, stack: err.stack });
+  res.status(err.statusCode ?? 500).json({ message: err.message });
   next();
 });
 
