@@ -8,6 +8,24 @@ const logger = require('../logger.js');
 
 const orderRouter = express.Router();
 
+// Per-user order throttle. A diner has no reason to create more than a few
+// orders a minute; the limit stops scripting abuse of the factory quota.
+const ORDER_WINDOW_MS = 60 * 1000;
+const ORDER_MAX_PER_WINDOW = 10;
+const orderAttempts = new Map();
+
+function orderThrottle(req, res, next) {
+  const now = Date.now();
+  const recent = (orderAttempts.get(req.user.id) || []).filter((t) => now - t < ORDER_WINDOW_MS);
+  if (recent.length >= ORDER_MAX_PER_WINDOW) {
+    return res.status(429).json({ message: 'too many orders, try again later' });
+  }
+  recent.push(now);
+  orderAttempts.set(req.user.id, recent);
+  if (orderAttempts.size > 10000) orderAttempts.clear();
+  next();
+}
+
 orderRouter.docs = [
   {
     method: 'GET',
@@ -78,11 +96,37 @@ orderRouter.get(
 orderRouter.post(
   '/',
   authRouter.authenticateToken,
+  orderThrottle,
   asyncHandler(async (req, res) => {
-    const orderReq = req.body;
-    const order = await DB.addDinerOrder(req.user, orderReq);
-    const pizzaCount = Array.isArray(order.items) ? order.items.length : 0;
-    const price = (order.items || []).reduce((total, item) => total + Number(item.price || 0), 0);
+    const orderReq = req.body || {};
+    const requestedItems = Array.isArray(orderReq.items) ? orderReq.items : [];
+    if (requestedItems.length === 0) {
+      throw new StatusCodeError('order must contain at least one item', 400);
+    }
+
+    const franchiseId = Number(orderReq.franchiseId);
+    const storeId = Number(orderReq.storeId);
+    if (!Number.isInteger(franchiseId) || !Number.isInteger(storeId)) {
+      throw new StatusCodeError('franchiseId and storeId are required', 400);
+    }
+
+    // Prices come from the menu, never from the client.
+    const menu = await DB.getMenu();
+    const items = requestedItems.map((item) => {
+      const menuItem = menu.find((m) => m.id === Number(item.menuId));
+      if (!menuItem) {
+        throw new StatusCodeError(`unknown menu item ${item.menuId}`, 400);
+      }
+      return { menuId: menuItem.id, description: menuItem.title, price: menuItem.price };
+    });
+
+    const price = items.reduce((total, item) => total + Number(item.price), 0);
+    if (!(price > 0)) {
+      throw new StatusCodeError('order total must be greater than zero', 400);
+    }
+
+    const order = await DB.addDinerOrder(req.user, { franchiseId, storeId, items });
+    const pizzaCount = items.length;
 
     const start = process.hrtime.bigint();
     const factoryUrl = `${config.factory.url}/api/order`;

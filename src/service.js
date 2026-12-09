@@ -68,7 +68,7 @@ app.use((err, req, res, next) => {
     method: req.method,
     path: req.originalUrl,
   });
-  res.status(err.statusCode ?? 500).json({ message: err.message });
+  res.status(err.statusCode ?? 500).json({ message: err.statusCode ? err.message : 'internal server error' });
   next();
 });
 

@@ -275,6 +275,22 @@ describe('JWT Pizza Service', () => {
     expect(res.status).toBe(403);
   });
 
+  test('order rejects an empty item list', async () => {
+    const res = await request(app)
+      .post('/api/order')
+      .set('Authorization', `Bearer ${dinerToken}`)
+      .send({ franchiseId, storeId, items: [] });
+    expect(res.status).toBe(400);
+  });
+
+  test('order rejects an unknown menu item before calling the factory', async () => {
+    const res = await request(app)
+      .post('/api/order')
+      .set('Authorization', `Bearer ${dinerToken}`)
+      .send({ franchiseId, storeId, items: [{ menuId: 999999, description: 'x', price: 0 }] });
+    expect(res.status).toBe(400);
+  });
+
   test('create order and list orders', async () => {
     const order = await request(app)
       .post('/api/order')
